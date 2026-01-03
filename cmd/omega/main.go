@@ -32,8 +32,14 @@ func main() {
 	}
 	fmt.Printf("[+] Handshake verified with Peer: %x\n", res.PeerID)
 
-	// 4. Read the incoming Piece
-	buf := make([]byte, 1024)
+	// 4. Send the data
+	data := "Hello from Omega" // In web app, this will be user input
+	conn.Write([]byte(data))
+	fmt.Printf("[>] Sent data: %s\n", data)
+
+	// 5. Read the echoed data
+	buf := make([]byte, 32<<20) // 32MB
 	n, _ := conn.Read(buf)
-	fmt.Printf("[√] Data Received: %s\n", string(buf[:n]))
+	echoed := buf[:n]
+	fmt.Printf("[√] Echoed data: %s\n", string(echoed))
 }

@@ -42,7 +42,17 @@ func handleConnection(conn net.Conn) {
 	response := p2p.NewHandshake(handshake.InfoHash, ourID)
 	conn.Write(response.Serialize())
 
-	// 3. Simple Piece Simulation
-	fmt.Println("[>] Peer authenticated. Streaming piece-data...")
-	conn.Write([]byte("DATA_STREAM_PIECE_001_ENCRYPTED_VORTEX"))
+	// 3. Read the data from Omega
+	buf := make([]byte, 32<<20) // 32MB
+	n, err := conn.Read(buf)
+	if err != nil {
+		fmt.Printf("[-] Error reading data: %v\n", err)
+		return
+	}
+	data := buf[:n]
+	fmt.Printf("[>] Received data: %s\n", string(data))
+
+	// 4. Echo the data back
+	conn.Write(data)
+	fmt.Println("[√] Data echoed back.")
 }
